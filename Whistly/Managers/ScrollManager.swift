@@ -12,6 +12,7 @@ final class ScrollManager {
     private(set) var lastScrolledPage: Int = -1
     private(set) var scrollToStartTrigger: Int = 0
     private(set) var instantScroll: Bool = false
+    private var pendingScrollTask: Task<Void, Never>?
     
     func reset() {
         lastScrolledNoteId = nil
@@ -27,9 +28,25 @@ final class ScrollManager {
     }
     
     func scrollToStart(instant: Bool = false) {
+        pendingScrollTask?.cancel()
+        pendingScrollTask = nil
         reset()
         instantScroll = instant
         scrollToStartTrigger += 1
+    }
+    
+    func scrollToStartWithDelay(delay: TimeInterval = 0.5, instant: Bool = false) {
+        pendingScrollTask?.cancel()
+        
+        pendingScrollTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            
+            guard !Task.isCancelled else { return }
+            
+            reset()
+            instantScroll = instant
+            scrollToStartTrigger += 1
+        }
     }
     
     func shouldScrollToPage(currentPage: Int, remainingItems: Int) -> Bool {

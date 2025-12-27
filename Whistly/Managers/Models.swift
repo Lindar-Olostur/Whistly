@@ -377,8 +377,23 @@ class WhistleConverter {
             }
         }
         
-        print("Варианты тональностей мелодии для вистла \(whistle) - \(result.map { $0.keyName })")
-        return result
+        var filteredResult: [PlayableKey] = []
+        var seenKeys: [String: PlayableKey] = [:]
+        
+        for key in result {
+            if let existing = seenKeys[key.keyName] {
+                if key.rootNote < existing.rootNote {
+                    seenKeys[key.keyName] = key
+                }
+            } else {
+                seenKeys[key.keyName] = key
+            }
+        }
+        
+        filteredResult = Array(seenKeys.values).sorted(by: { $0.keyName < $1.keyName })
+        
+        print("Варианты тональностей мелодии для вистла \(whistle) - \(filteredResult.map { $0.keyName })")
+        return filteredResult
     }
 }
 

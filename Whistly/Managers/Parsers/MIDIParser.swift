@@ -23,14 +23,16 @@ struct MIDINote: Identifiable, Equatable {
     }
 }
 
-struct MIDITrackInfo {
+struct MIDITrackInfo: Equatable {
+    let id = UUID()
     let notes: [MIDINote]
     let minPitch: UInt8
     let maxPitch: UInt8
     let totalBeats: Double
 }
 
-struct MIDIFileInfo {
+struct MIDIFileInfo: Equatable {
+    let id = UUID()
     let tracks: [MIDITrackInfo]
     let allNotes: [MIDINote]
     let totalBeats: Double

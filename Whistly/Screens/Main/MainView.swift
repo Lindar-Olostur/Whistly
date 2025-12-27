@@ -3,18 +3,25 @@ import StoreKit
 
 struct MainView: View {
     @Environment(\.openURL) var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(MainContainer.self) private var viewModel
     @AppStorage("shouldShowRateAlert") private var shouldShowRateAlert = true
     @AppStorage("shouldShowReviewAlert") private var shouldShowReviewAlert = true
     @State private var showAppStoreAlert = false
     @State private var shownAskReview = false
     @State private var triggerActionToReview = false
+    @AppStorage("lastCloudSaveDate") private var lastSaveDateTimestamp: Double = 0
+    @State private var lastSaveTime: Date?
     
     
     
     @State private var openSettings: Bool = false
     @State private var openTuneManager = false
     @State private var viewMode: ViewMode = .fingerChart
+    @State private var showRenameDialog = false
+    @State private var newTuneName = ""
+    @State private var showKeyDialog = false
+    @State private var newKeyName = ""
     
     var body: some View {
         VStack(spacing: 16, content: {
@@ -23,22 +30,78 @@ struct MainView: View {
                     .font(.headline).bold()
                     .lineLimit(1)
                     .truncationMode(.tail)
-                Menu {
-                    ForEach(TuneType.allCases, id: \.self) { type in
-                        Button {
-                            viewModel.storage.updateLoadedTune { tune in
-                                tune.tuneType = type
-                            }
-                        } label: {
-                            Text(type.rawValue)
+                    .onTapGesture {
+                        if let tune = viewModel.storage.loadedTune {
+                            newTuneName = tune.title
+                            showRenameDialog = true
                         }
                     }
-                } label: {
-                    Text(viewModel.storage.loadedTune?.tuneType.rawValue ?? "tune")
-                        .font(.headline).bold()
-                        .foregroundStyle(viewModel.storage.loadedTune?.tuneType == .unknown ? .textSecondary :  .white)
+                    .disabled(viewModel.storage.loadedTune == nil)
+                HStack(spacing: 8) {
+                    Menu {
+                        ForEach(TuneType.allCases, id: \.self) { type in
+                            Button {
+                                viewModel.storage.updateLoadedTune { tune in
+                                    tune.tuneType = type
+                                }
+                            } label: {
+                                Text(type.rawValue)
+                            }
+                        }
+                    } label: {
+                        Text(viewModel.storage.loadedTune?.tuneType.rawValue ?? "tune")
+                            .font(.headline).bold()
+                            .foregroundStyle(viewModel.storage.loadedTune?.tuneType == .unknown ? .textSecondary :  .white)
+                    }
+                    .disabled(viewModel.storage.loadedTune == nil)
+                    
+                    if let tune = viewModel.storage.loadedTune {
+                        Text("in")
+                            .font(.headline)
+                            .foregroundStyle(.textSecondary)
+                        
+                        Button {
+                            newKeyName = tune.originalKey ?? tune.detectedKey ?? ""
+                            showKeyDialog = true
+                        } label: {
+                            Text(tune.originalKey ?? tune.detectedKey ?? "Key")
+                                .font(.headline).bold()
+                                .foregroundStyle(.white)
+                        }
+                        .disabled(viewModel.storage.loadedTune == nil)
+                    }
+                    
+                    if let tune = viewModel.storage.loadedTune {
+                        Menu {
+                            ForEach(0...3, id: \.self) { rating in
+                                Button {
+                                    viewModel.storage.updateLoadedTune { tune in
+                                        tune.rating = rating
+                                    }
+                                    viewModel.storage.updateTune(tune.id) { tune in
+                                        tune.rating = rating
+                                    }
+                                } label: {
+                                    HStack {
+                                        Text(String(repeating: "★", count: rating) + String(repeating: "☆", count: 3 - rating))
+                                        if tune.rating == rating {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 2) {
+                                ForEach(0..<3) { index in
+                                    Image(systemName: index < tune.rating ? "star.fill" : "star")
+                                        .font(.system(size: 12))
+                                        .foregroundColor(index < tune.rating ? .yellow : .gray.opacity(0.5))
+                                }
+                            }
+                        }
+                        .disabled(false)
+                    }
                 }
-                .disabled(viewModel.storage.loadedTune == nil)
                 Spacer()
                 
                 Menu {
@@ -71,12 +134,12 @@ struct MainView: View {
             
             if viewModel.storage.loadedTune != nil {
                 TuneAndWhistleSectionView()
-                NotesVizualizationView(viewMode: $viewMode)
-                MeasureSelectorView()
-                PositionInfoSectionView()
-                TempoSectionView()
-                Spacer()
-                PlaybackControlsSectionView()
+            NotesVizualizationView(viewMode: $viewMode)
+            MeasureSelectorView()
+            PositionInfoSectionView()
+            TempoSectionView()
+            Spacer()
+            PlaybackControlsSectionView()
             } else {
                 Spacer()
                 VStack(spacing: 24) {
@@ -142,12 +205,73 @@ struct MainView: View {
         } message: {
             Text("Positive reviews are a powerful motivation for us to excel")
         }
+        .alert("Переименовать мелодию", isPresented: $showRenameDialog) {
+            TextField("Название", text: $newTuneName)
+            Button("Отмена", role: .cancel) {
+                newTuneName = ""
+            }
+            Button("Сохранить") {
+                if let tune = viewModel.storage.loadedTune,
+                   !newTuneName.trimmingCharacters(in: .whitespaces).isEmpty {
+                    viewModel.storage.updateTune(tune.id) { tune in
+                        tune.title = newTuneName.trimmingCharacters(in: .whitespaces)
+                    }
+                    viewModel.storage.updateLoadedTune { tune in
+                        tune.title = newTuneName.trimmingCharacters(in: .whitespaces)
+                    }
+                    newTuneName = ""
+                }
+            }
+        } message: {
+            if let tune = viewModel.storage.loadedTune {
+                Text("Введите новое название для \"\(tune.title)\"")
+            }
+        }
+        .alert("Изменить тональность", isPresented: $showKeyDialog) {
+            TextField("Тональность", text: $newKeyName)
+            Button("Отмена", role: .cancel) {
+                newKeyName = ""
+            }
+            Button("Сохранить") {
+                if let tune = viewModel.storage.loadedTune,
+                   !newKeyName.trimmingCharacters(in: .whitespaces).isEmpty {
+                    viewModel.storage.updateTune(tune.id) { tune in
+                        tune.originalKey = newKeyName.trimmingCharacters(in: .whitespaces)
+                    }
+                    viewModel.storage.updateLoadedTune { tune in
+                        tune.originalKey = newKeyName.trimmingCharacters(in: .whitespaces)
+                    }
+                    newKeyName = ""
+                }
+            }
+        } message: {
+            if let tune = viewModel.storage.loadedTune {
+                Text("Введите тональность для \"\(tune.title)\"")
+            }
+        }
+        #if os(iOS)
         .fullScreenCover(isPresented: $openTuneManager) {
             TuneManagerView()
         }
         .fullScreenCover(isPresented: $openSettings) {
             SettingsView()
                 .environment(viewModel.authService)
+        }
+        #elseif os(macOS)
+        .sheet(isPresented: $openTuneManager) {
+            TuneManagerView()
+        }
+        .sheet(isPresented: $openSettings) {
+            SettingsView()
+                .environment(viewModel.authService)
+        }
+        #endif
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase == .background || newPhase == .inactive {
+                Task {
+                    await autoSaveToCloud()
+                }
+            }
         }
         .onAppear {
             #if DEBUG
@@ -161,6 +285,39 @@ struct MainView: View {
                 viewModel.storage.loadTune(tune, into: viewModel.sequencer)
             }
             #endif
+        }
+    }
+    
+    private func autoSaveToCloud() async {
+        guard viewModel.authService.isAuthenticated else {
+            return
+        }
+        
+        let now = Date()
+        if let lastSave = lastSaveTime, now.timeIntervalSince(lastSave) < 60 {
+            return
+        }
+        
+        print("☁️ Автосохранение при уходе в фон...")
+        
+        do {
+            let tunes = viewModel.storage.fetchAllTunes()
+            guard !tunes.isEmpty else {
+                return
+            }
+            
+            print("📦 Найдено мелодий для сохранения: \(tunes.count)")
+            
+            let tunesData: [String: [TuneModel]] = ["tunes": tunes]
+            try await viewModel.authService.saveToCloud(data: tunesData, collection: "userData")
+            
+            print("✅ Автосохранение завершено успешно")
+            await MainActor.run {
+                lastSaveTime = now
+                lastSaveDateTimestamp = now.timeIntervalSince1970
+            }
+        } catch {
+            print("❌ Ошибка автосохранения: \(error.localizedDescription)")
         }
     }
 }

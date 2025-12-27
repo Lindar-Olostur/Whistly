@@ -30,6 +30,9 @@ struct PlaybackControlsSectionView: View {
                             .offset(x: viewModel.sequencer.isPlaying ? 0 : 2)
                     }
             }
+            #if os(macOS)
+            .keyboardShortcut(.space, modifiers: [])
+            #endif
             
             Button {
                 viewModel.sequencer.isLooping.toggle()

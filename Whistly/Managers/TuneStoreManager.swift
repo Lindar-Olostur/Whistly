@@ -26,9 +26,99 @@ struct TuneModel: Identifiable, Codable {
     
     var title: String = "Unknown"
     var detectedKey: String?
+    var originalKey: String?
     
     var tuneType: TuneType = .unknown
     var rating: Int = 0
+    
+    enum CodingKeys: String, CodingKey {
+        case id
+        case abcContent
+        case dateAdded
+        case dateModified
+        case transpose
+        case tempo
+        case whistleKey
+        case selectedKey
+        case startMeasure
+        case endMeasure
+        case selectedTuneIndex
+        case measureLoops
+        case selectedLoopId
+        case title
+        case detectedKey
+        case originalKey
+        case tuneType
+        case rating
+    }
+    
+    init(
+        id: String,
+        abcContent: String,
+        dateAdded: Date,
+        dateModified: Date? = nil,
+        transpose: Int = 0,
+        tempo: Double = 120,
+        whistleKey: WhistleKey = .D,
+        selectedKey: String? = nil,
+        startMeasure: Int = 1,
+        endMeasure: Int = 1,
+        selectedTuneIndex: Int = 0,
+        measureLoops: [MeasureLoop] = [],
+        selectedLoopId: UUID? = nil,
+        title: String = "Unknown",
+        detectedKey: String? = nil,
+        originalKey: String? = nil,
+        tuneType: TuneType = .unknown,
+        rating: Int = 0
+    ) {
+        self.id = id
+        self.abcContent = abcContent
+        self.dateAdded = dateAdded
+        self.dateModified = dateModified
+        self.transpose = transpose
+        self.tempo = tempo
+        self.whistleKey = whistleKey
+        self.selectedKey = selectedKey
+        self.startMeasure = startMeasure
+        self.endMeasure = endMeasure
+        self.selectedTuneIndex = selectedTuneIndex
+        self.measureLoops = measureLoops
+        self.selectedLoopId = selectedLoopId
+        self.title = title
+        self.detectedKey = detectedKey
+        self.originalKey = originalKey
+        self.tuneType = tuneType
+        self.rating = rating
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        
+        id = try container.decode(String.self, forKey: .id)
+        abcContent = try container.decode(String.self, forKey: .abcContent)
+        dateAdded = try container.decode(Date.self, forKey: .dateAdded)
+        dateModified = try container.decodeIfPresent(Date.self, forKey: .dateModified)
+        
+        transpose = try container.decodeIfPresent(Int.self, forKey: .transpose) ?? 0
+        tempo = try container.decodeIfPresent(Double.self, forKey: .tempo) ?? 120
+        whistleKey = try container.decodeIfPresent(WhistleKey.self, forKey: .whistleKey) ?? .D
+        selectedKey = try container.decodeIfPresent(String.self, forKey: .selectedKey)
+        
+        startMeasure = try container.decodeIfPresent(Int.self, forKey: .startMeasure) ?? 1
+        endMeasure = try container.decodeIfPresent(Int.self, forKey: .endMeasure) ?? 1
+        selectedTuneIndex = try container.decodeIfPresent(Int.self, forKey: .selectedTuneIndex) ?? 0
+        
+        measureLoops = try container.decodeIfPresent([MeasureLoop].self, forKey: .measureLoops) ?? []
+        selectedLoopId = try container.decodeIfPresent(UUID.self, forKey: .selectedLoopId)
+        
+        title = try container.decodeIfPresent(String.self, forKey: .title) ?? "Unknown"
+        detectedKey = try container.decodeIfPresent(String.self, forKey: .detectedKey)
+        originalKey = try container.decodeIfPresent(String.self, forKey: .originalKey)
+        
+        tuneType = try container.decodeIfPresent(TuneType.self, forKey: .tuneType) ?? .unknown
+        rating = try container.decodeIfPresent(Int.self, forKey: .rating) ?? 0
+    }
 }
 
 @Observable
@@ -140,6 +230,7 @@ final class TuneStoreManager {
         let metadata = ABCParser.extractMetadata(from: abcContent)
         let title = metadata["T"]?.isEmpty == false ? metadata["T"]! : url.deletingPathExtension().lastPathComponent
         let detectedKey = metadata["K"]?.isEmpty == false ? metadata["K"] : nil
+        let originalKey = metadata["K"]?.isEmpty == false ? metadata["K"] : nil
         
         let now = Date()
         let tune = TuneModel(
@@ -148,7 +239,8 @@ final class TuneStoreManager {
             dateAdded: now,
             dateModified: now,
             title: title,
-            detectedKey: detectedKey
+            detectedKey: detectedKey,
+            originalKey: originalKey
         )
         
         saveTune(tune)
@@ -236,10 +328,23 @@ final class TuneStoreManager {
     private func loadTunes() -> [TuneModel] {
         guard FileManager.default.fileExists(atPath: cacheURL.path),
               let data = try? Data(contentsOf: cacheURL),
-              let tunes = try? decodeTunes(from: data) else {
+              var tunes = try? decodeTunes(from: data) else {
             print("📁 No saved tunes found, starting fresh")
             tunesCache = []
             return []
+        }
+        
+        var needsMigration = false
+        for i in 0..<tunes.count {
+            if tunes[i].dateModified == nil {
+                tunes[i].dateModified = tunes[i].dateAdded
+                needsMigration = true
+            }
+        }
+        
+        if needsMigration {
+            saveTunes(tunes)
+            print("📁 Migrated \(tunes.count) tunes with new properties")
         }
         
         print("📁 Loaded \(tunes.count) tunes from storage")

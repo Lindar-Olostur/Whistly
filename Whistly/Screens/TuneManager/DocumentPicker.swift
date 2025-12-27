@@ -1,7 +1,8 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
 #if os(iOS)
 import UIKit
-import UniformTypeIdentifiers
-import SwiftUI
 
 struct DocumentPicker: UIViewControllerRepresentable {
     let allowedContentTypes: [UTType]
@@ -41,5 +42,32 @@ struct DocumentPicker: UIViewControllerRepresentable {
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         }
     }
+}
+#elseif os(macOS)
+import AppKit
+
+struct DocumentPicker: NSViewRepresentable {
+    let allowedContentTypes: [UTType]
+    let onDocumentPicked: (URL) -> Void
+    
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            let panel = NSOpenPanel()
+            panel.allowedContentTypes = allowedContentTypes
+            panel.allowsMultipleSelection = false
+            panel.canChooseDirectories = false
+            panel.canChooseFiles = true
+            
+            if panel.runModal() == .OK {
+                if let url = panel.url {
+                    onDocumentPicked(url)
+                }
+            }
+        }
+        return view
+    }
+    
+    func updateNSView(_ nsView: NSView, context: Context) {}
 }
 #endif

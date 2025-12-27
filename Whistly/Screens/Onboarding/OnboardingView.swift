@@ -50,7 +50,7 @@ struct OnboardingView: View {
                     }
                     OBFooterView(isRestoring: .constant(false))
             }
-            .frame(maxWidth: UIDevice.isIPad ? 464 : .infinity)
+            .frame(maxWidth: Device.isIPad ? 464 : .infinity)
             .padding(16)
             .background(.fillQuartenary)
             .clipShape(RoundedCorner(radius: 26, corners: [.topLeft, .topRight]))

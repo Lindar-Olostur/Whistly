@@ -30,6 +30,7 @@ struct TuneManagerView: View {
     @State private var searchQuery = ""
     @State private var sortOption: SortOption = .byDate
     @State private var selectedTuneType: TuneType? = nil
+    @State private var loadingTuneId: UUID?
     var onTuneImported: ((TuneModel) -> Void)?
     
     private var filteredTunes: [TuneModel] {
@@ -60,9 +61,16 @@ struct TuneManagerView: View {
                 Button {
                     dismiss()
                 } label: {
+                    #if os(iOS)
                     Image(systemName: "arrow.left")
                         .font(.system(size: 20))
+                    #elseif os(macOS)
+                    Text("Закрыть")
+                    #endif
                 }
+                #if os(macOS)
+                .keyboardShortcut(.cancelAction)
+                #endif
                 Spacer()
                 Button {
                     showPicker.toggle()
@@ -145,22 +153,23 @@ struct TuneManagerView: View {
             .background(Color.fillSecondary)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             
-            ScrollView {
-                if filteredTunes.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: "music.note.list")
-                            .font(.system(size: 48))
-                            .foregroundColor(.textTertiary)
-                        Text(searchQuery.isEmpty ? "Нет мелодий" : "Ничего не найдено")
-                            .foregroundColor(.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 60)
-                } else {
+            if filteredTunes.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "music.note.list")
+                        .font(.system(size: 48))
+                        .foregroundColor(.textTertiary)
+                    Text(searchQuery.isEmpty ? "Нет мелодий" : "Ничего не найдено")
+                        .foregroundColor(.textSecondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 60)
+            } else {
+                List {
                     ForEach(filteredTunes, id: \.id) { tune in
                         Button {
-                            viewModel.storage.loadTune(tune, into: viewModel.sequencer)
-                            dismiss()
+                            Task {
+                                await loadTune(tune)
+                            }
                         } label: {
                             HStack(spacing: 8) {
                                 Text(tune.title)
@@ -168,60 +177,68 @@ struct TuneManagerView: View {
                                     .truncationMode(.tail)
                                 Text(tune.tuneType == .unknown ? "" : tune.tuneType.rawValue)
                                 Spacer()
-                                Menu {
-                                    Menu {
-                                        ForEach(0...3, id: \.self) { rating in
-                                            Button {
-                                                viewModel.storage.updateTune(tune.id) { tune in
-                                                    tune.rating = rating
-                                                }
-                                            } label: {
-                                                HStack {
-                                                    Text(String(repeating: "★", count: rating) + String(repeating: "☆", count: 3 - rating))
-                                                    if tune.rating == rating {
-                                                        Image(systemName: "checkmark")
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    } label: {
-                                        HStack {
-                                            Text("Оценка")
-                                            Image(systemName: "star.fill")
-                                        }
+                                HStack(spacing: 2) {
+                                    ForEach(0..<3) { index in
+                                        Image(systemName: index < tune.rating ? "star.fill" : "star")
+                                            .font(.system(size: 10))
+                                            .foregroundColor(index < tune.rating ? .yellow : .gray.opacity(0.5))
                                     }
-                                    
-                                    Button {
-                                        tuneToRename = tune
-                                        newTuneName = tune.title
-                                        showRenameDialog = true
-                                    } label: {
-                                        Text("Rename")
-                                        Image(systemName: "abc")
-                                            .foregroundColor(.red)
-                                    }
-                                    Button {
-                                        tuneToDelete = tune
-                                        showDeleteConfirmation = true
-                                    } label: {
-                                        Text("Delete")
-                                        Image(systemName: "trash")
-                                            .foregroundColor(.red)
-                                    }
-                                } label: {
-                                    Image(systemName: "ellipsis")
-                                        .contentShape(.capsule)
                                 }
                             }
                             .roundCard()
                         }
+                        #if os(iOS)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                tuneToDelete = tune
+                                showDeleteConfirmation = true
+                            } label: {
+                                Label("Удалить", systemImage: "trash")
+                            }
+                        }
+                        #elseif os(macOS)
+                        .contextMenu {
+                            Button("Удалить", role: .destructive) {
+                                tuneToDelete = tune
+                                showDeleteConfirmation = true
+                            }
+                        }
+                        #endif
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
                 }
+                .listStyle(.plain)
+                #if os(iOS)
+                .scrollContentBackground(.hidden)
+                #endif
+                .listRowSeparator(.hidden)
             }
         }
         .padding(.horizontal, 16)
         .background {
             BackgroundView()
+        }
+        .overlay {
+            if loadingTuneId != nil {
+                ZStack {
+                    Color.black.opacity(0.3)
+                        .ignoresSafeArea()
+                    
+                    VStack(spacing: 16) {
+                        ProgressView()
+                            .scaleEffect(1.5)
+                            .tint(.white)
+                        Text("Загрузка мелодии...")
+                            .foregroundColor(.white)
+                            .font(.headline)
+                    }
+                    .padding(24)
+                    .background(Color.fillSecondary)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                }
+            }
         }
         .alert("Удалить мелодию?", isPresented: $showDeleteConfirmation) {
             Button("Отмена", role: .cancel) {
@@ -321,8 +338,30 @@ struct TuneManagerView: View {
                 importError = "Can't open file"
                 showError = true
             }
+            }
+        #endif
+        #if os(macOS)
+        .frame(minWidth: 480, minHeight: 400)
+        #endif
+    }
+    
+    private func loadTune(_ tune: TuneModel) async {
+        await MainActor.run {
+            loadingTuneId = UUID(uuidString: tune.id)
         }
-    #endif
+        
+        await withCheckedContinuation { continuation in
+            viewModel.storage.loadTune(tune, into: viewModel.sequencer)
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                continuation.resume()
+            }
+        }
+        
+        await MainActor.run {
+            loadingTuneId = nil
+            dismiss()
+        }
     }
 }
 

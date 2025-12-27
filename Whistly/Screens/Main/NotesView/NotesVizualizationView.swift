@@ -64,7 +64,7 @@ struct NotesVizualizationView: View {
                         PianoRollView(midiInfo: midiInfo)
                             .frame(height: 156)
                     case .fingerChart:
-                        FingerChartView(midiInfo: midiInfo, whistleKey: viewModel.storage.loadedTune?.whistleKey ?? viewModel.userSettings.defaultWhistleKey)
+                        FingerChartView(midiInfo: midiInfo)
                             .frame(height: 156)
                     }
                 }

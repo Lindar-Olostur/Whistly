@@ -17,8 +17,10 @@ struct AuthView: View {
                 Section {
                     TextField("Email", text: $email)
                         .textContentType(.emailAddress)
+                        #if os(iOS)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.emailAddress)
+                        #endif
                     
                     SecureField("Пароль", text: $password)
                         .textContentType(isSignUp ? .newPassword : .password)
@@ -55,7 +57,9 @@ struct AuthView: View {
                 }
             }
             .navigationTitle(isSignUp ? "Регистрация" : "Вход")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Отмена") {

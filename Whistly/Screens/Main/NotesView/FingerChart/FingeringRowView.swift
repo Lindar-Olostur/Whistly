@@ -46,45 +46,78 @@ struct FingeringRowView: View {
         self.beatsPerMeasure = beatsPerMeasure
     }
     
+    private var actualStartBeat: Double {
+            let firstNoteBeat = notes.first?.startBeat ?? startBeatOffset
+            return min(firstNoteBeat, startBeatOffset)
+        }
+    
     // Подсчитываем реальное количество слотов в диапазоне
     private func countActualSlotsInRange(startBeat: Double, endBeat: Double) -> Int {
         let notesInRange = notes.filter { note in
             note.startBeat >= startBeat && note.startBeat < endBeat
         }
         
-        guard !notesInRange.isEmpty else { return 0 }
+        guard !notesInRange.isEmpty else {
+            return 1
+        }
         
         var slotCount = 0
         var currentBeat = startBeat
         
-        for note in notesInRange {
-            if note.startBeat > currentBeat {
-                slotCount += 1 // пауза
+        // Начальная пауза
+        if let firstNote = notesInRange.first {
+            if firstNote.startBeat > startBeat {
+                slotCount += 1
+                currentBeat = firstNote.startBeat
             }
-            slotCount += 1 // нота
+        }
+        
+        for (index, note) in notesInRange.enumerated() {
+            // Пауза перед нотой
+            if note.startBeat > currentBeat {
+                slotCount += 1
+            }
+            
+            // Нота
+            slotCount += 1
             currentBeat = min(note.endBeat, endBeat)
         }
         
+        // Пауза в конце
         if currentBeat < endBeat {
-            slotCount += 1 // пауза в конце
+            slotCount += 1
         }
         
         return slotCount
     }
     
-    // Вычисляем оптимальный размер страницы
     private var optimalPageSizeInBeats: Double {
-        let pageSizeInMeasures: [Double] = [8, 4, 2, 1, 0.5, 0.25]
+        // Варианты зависят от размера такта
+        let pageSizeInMeasures: [Double]
+        
+        if beatsPerMeasure >= 8 {
+            // Для больших тактов (9/8, 12/8) не берем половинки
+            pageSizeInMeasures = [4, 2, 1]
+        } else {
+            // Для обычных тактов можно половинки
+            pageSizeInMeasures = [8, 4, 2, 1, 0.5]
+        }
+        
+        let lastNoteBeat = notes.last?.endBeat ?? startBeatOffset
+        let totalBeatsWithNotes = lastNoteBeat - actualStartBeat
         
         for measuresCount in pageSizeInMeasures {
             let pageSizeInBeats = measuresCount * Double(beatsPerMeasure)
             
-            // Проверяем количество слотов на первых страницах
+            if pageSizeInBeats > totalBeatsWithNotes * 0.6 {
+                continue
+            }
+            
             var maxSlots = 0
-            let maxPagesToCheck = min(5, Int(ceil((notes.last?.endBeat ?? 0 - startBeatOffset) / pageSizeInBeats)))
+            let maxPagesToCheck = min(5, Int(ceil(totalBeatsWithNotes / pageSizeInBeats)))
             
             for pageIndex in 0..<maxPagesToCheck {
-                let pageStart = startBeatOffset + Double(pageIndex) * pageSizeInBeats
+                let pageStart = actualStartBeat + Double(pageIndex) * pageSizeInBeats
                 let pageEnd = pageStart + pageSizeInBeats
                 let slotsOnPage = countActualSlotsInRange(startBeat: pageStart, endBeat: pageEnd)
                 maxSlots = max(maxSlots, slotsOnPage)
@@ -92,21 +125,15 @@ struct FingeringRowView: View {
             
             if maxSlots == 0 { continue }
             
-            // Вычисляем какую ширину получит каждый слот
             let widthPerSlot = viewWidth / CGFloat(maxSlots)
             
-            // Проверяем что ширина >= минимальной
             if widthPerSlot >= minNoteWidth {
-                print("✅ Selected: \(measuresCount) measures (\(pageSizeInBeats) beats)")
-                print("   Max slots: \(maxSlots), width per slot: \(widthPerSlot)")
                 return pageSizeInBeats
             }
-            
-            print("❌ Rejected: \(measuresCount) measures - max slots: \(maxSlots), width per slot: \(widthPerSlot) < \(minNoteWidth)")
         }
         
-        let fallback = 0.25 * Double(beatsPerMeasure)
-        print("⚠️ Using fallback: 0.25 measures")
+        // Fallback - целый такт
+        let fallback = Double(beatsPerMeasure)
         return fallback
     }
     
@@ -141,30 +168,37 @@ struct FingeringRowView: View {
         return pages
     }
     
-    // Создаем слоты - распределяем ширину РАВНОМЕРНО между слотами
     private var pages: [(pageIndex: Int, slots: [(note: MIDINote?, width: CGFloat, slotId: String)])] {
         var result: [(Int, [(MIDINote?, CGFloat, String)])] = []
         let pageSize = optimalPageSizeInBeats
+        let beatWidth = baselineBeatWidth
         
         for (pageIndex, pageNotes) in notePages.enumerated() {
-            var slots: [(note: MIDINote?, id: String)] = []
+            var slots: [(note: MIDINote?, duration: Double, id: String)] = []
             
-            let pageStartBeat = startBeatOffset + Double(pageIndex) * pageSize
+            let pageStartBeat = actualStartBeat + Double(pageIndex) * pageSize
             let pageEndBeat = pageStartBeat + pageSize
             var currentBeat = pageStartBeat
             
-            // Собираем слоты БЕЗ ширины
+            // Начальная пауза
+            if let firstNote = pageNotes.first, firstNote.startBeat > pageStartBeat {
+                let gapDuration = firstNote.startBeat - pageStartBeat
+                slots.append((nil, gapDuration, "page\(pageIndex)_gap_start"))
+                currentBeat = firstNote.startBeat
+            }
+            
             for note in pageNotes {
-                // Пауза перед нотой
+                // Пауза между нотами
                 if note.startBeat > currentBeat {
-                    slots.append((nil, "page\(pageIndex)_gap\(slots.count)"))
+                    let gapDuration = note.startBeat - currentBeat
+                    slots.append((nil, gapDuration, "page\(pageIndex)_gap\(slots.count)"))
                     currentBeat = note.startBeat
                 }
                 
-                // Нота
                 let noteEndOnPage = min(note.endBeat, pageEndBeat)
                 if noteEndOnPage > currentBeat {
-                    slots.append((note, "page\(pageIndex)_note\(note.id)"))
+                    let noteDuration = noteEndOnPage - currentBeat
+                    slots.append((note, noteDuration, "page\(pageIndex)_note\(note.id)"))
                     currentBeat = noteEndOnPage
                 }
                 
@@ -173,28 +207,46 @@ struct FingeringRowView: View {
                 }
             }
             
-            // Пауза в конце
-            if currentBeat < pageEndBeat && !slots.isEmpty {
-                slots.append((nil, "page\(pageIndex)_gap_end"))
+            // Пауза в конце - НО не больше 2 бит (половина такта максимум)
+            if currentBeat < pageEndBeat {
+                let gapDuration = min(pageEndBeat - currentBeat, 2.0)
+                if gapDuration > 0.1 {
+                    slots.append((nil, gapDuration, "page\(pageIndex)_gap_end"))
+                }
             }
             
-            // Распределяем ширину РАВНОМЕРНО между всеми слотами
-            let slotCount = slots.count
-            guard slotCount > 0 else { continue }
+            guard !slots.isEmpty else { continue }
             
-            let widthPerSlot = viewWidth / CGFloat(slotCount)
+            let totalDuration = slots.reduce(0.0) { $0 + $1.duration }
+            guard totalDuration > 0 else { continue }
             
-            let finalSlots = slots.map { slot -> (MIDINote?, CGFloat, String) in
-                return (slot.note, widthPerSlot, slot.id)
+            // Пропорциональное масштабирование
+            var finalSlots: [(MIDINote?, CGFloat, String)] = []
+            
+            for slot in slots {
+                let proportion = slot.duration / totalDuration
+                var slotWidth = CGFloat(proportion) * viewWidth
+                
+                if slot.note != nil {
+                    slotWidth = max(slotWidth, minNoteWidth)
+                }
+                
+                finalSlots.append((slot.note, slotWidth, slot.id))
+            }
+            
+            let totalWidth = finalSlots.reduce(0) { $0 + $1.1 }
+            
+            // Нормализуем если превышает
+            if totalWidth > viewWidth {
+                let scale = viewWidth / totalWidth
+                finalSlots = finalSlots.map { slot in
+                    let scaledWidth = slot.1 * scale
+                    let finalWidth = slot.0 != nil ? max(scaledWidth, minNoteWidth * 0.7) : scaledWidth
+                    return (slot.0, finalWidth, slot.2)
+                }
             }
             
             result.append((pageIndex, finalSlots))
-            
-            let totalWidth = finalSlots.reduce(0) { $0 + $1.1 }
-            let noteCount = finalSlots.filter { $0.0 != nil }.count
-            let gapCount = finalSlots.count - noteCount
-            print("📄 Page \(pageIndex): \(finalSlots.count) slots (\(noteCount) notes, \(gapCount) gaps)")
-            print("   Width per slot: \(widthPerSlot), total: \(totalWidth)")
         }
         
         return result
@@ -246,19 +298,9 @@ struct FingeringRowView: View {
                 }
             }
             .onChange(of: viewModel.scrollManager.scrollToStartTrigger) { _, _ in
-                let isInstant = viewModel.scrollManager.instantScroll
-                if isInstant {
-                    proxy.scrollTo("page_0", anchor: .leading)
-                } else {
-                    withAnimation(.easeOut(duration: 0.3)) {
-                        proxy.scrollTo("page_0", anchor: .leading)
-                    }
-                }
+                proxy.scrollTo("page_0", anchor: .leading)
             }
             .onAppear {
-                let measuresInPage = optimalPageSizeInBeats / Double(beatsPerMeasure)
-                print("📄 Final page size: \(measuresInPage) measures (\(optimalPageSizeInBeats) beats)")
-                print("📄 Total pages: \(pages.count)")
             }
         }
     }
@@ -291,8 +333,14 @@ struct FingeringRowView: View {
             currentPage: currentPage,
             remainingItems: remainingNotes
         ) {
-            viewModel.scrollManager.reset()
-            proxy.scrollTo("page_0", anchor: .leading)
+            // Добавляем задержку перед возвратом, чтобы последняя нота была видна
+            // Конвертируем длительность ноты из битов в секунды
+            let tempo = viewModel.sequencer.tempo
+            let beatsPerSecond = tempo / 60.0
+            let lastNoteDurationInSeconds = currentNote.duration / beatsPerSecond
+            // Задержка = длительность ноты + небольшая пауза (0.2 сек), минимум 0.5 секунды
+            let delay = max(lastNoteDurationInSeconds + 0.2, 0.5)
+            viewModel.scrollManager.scrollToStartWithDelay(delay: delay, instant: true)
             return
         }
         
@@ -314,12 +362,7 @@ struct FingeringRowView: View {
         viewModel.scrollManager.setLastScrolledNoteId(currentNote.id)
         viewModel.scrollManager.setLastScrolledPage(currentPage)
         
-        let measuresInPage = pageSize / Double(beatsPerMeasure)
-        print("📄 Scrolling to page \(currentPage + 1)/\(pages.count) (\(measuresInPage) measures)")
-        
-        withAnimation(.easeOut(duration: 0.3)) {
-            proxy.scrollTo("page_\(currentPage)", anchor: .leading)
-        }
+        proxy.scrollTo("page_\(currentPage)", anchor: .leading)
     }
 }
 

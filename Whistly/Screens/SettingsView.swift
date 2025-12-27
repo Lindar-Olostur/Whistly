@@ -4,19 +4,43 @@ struct SettingsView: View {
     @Environment(AuthService.self) private var authService
     @Environment(MainContainer.self) private var viewModel
     @Environment(\.dismiss) var dismiss
+    @AppStorage("lastCloudSaveDate") private var lastSaveDateTimestamp: Double = 0
     @State private var showingAuthSheet = false
-    @State private var isSaving = false
     @State private var isLoading = false
     @State private var saveMessage: String?
     
+    private var lastSaveDate: Date? {
+        lastSaveDateTimestamp > 0 ? Date(timeIntervalSince1970: lastSaveDateTimestamp) : nil
+    }
+    
+    private var lastSaveDateString: String {
+        guard let date = lastSaveDate else {
+            return "Никогда"
+        }
+        
+        let formatter = DateFormatter()
+        let calendar = Calendar.current
+        
+        if calendar.isDateInToday(date) {
+            formatter.dateFormat = "HH:mm"
+            return "Сегодня в \(formatter.string(from: date))"
+        } else if calendar.isDateInYesterday(date) {
+            formatter.dateFormat = "HH:mm"
+            return "Вчера в \(formatter.string(from: date))"
+        } else if calendar.dateInterval(of: .weekOfYear, for: date)?.contains(Date()) ?? false {
+            formatter.dateFormat = "EEEE, HH:mm"
+            formatter.locale = Locale(identifier: "ru_RU")
+            return formatter.string(from: date).capitalized
+        } else {
+            formatter.dateStyle = .short
+            formatter.timeStyle = .short
+            formatter.locale = Locale(identifier: "ru_RU")
+            return formatter.string(from: date)
+        }
+    }
+    
     var body: some View {
         NavigationStack {
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "arrow.left")
-            }
-
             List {
                 Section("Облачное хранилище") {
                     if authService.isAuthenticated {
@@ -27,22 +51,13 @@ struct SettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         
-                        Button {
-                            Task {
-                                await saveToCloud()
-                            }
-                        } label: {
-                            HStack {
-                                if isSaving {
-                                    ProgressView()
-                                        .scaleEffect(0.8)
-                                } else {
-                                    Image(systemName: "icloud.and.arrow.up")
-                                }
-                                Text("Сохранить на облако")
-                            }
+                        HStack {
+                            Text("Последнее сохранение")
+                            Spacer()
+                            Text(lastSaveDateString)
+                                .foregroundStyle(.secondary)
+                                .font(.caption)
                         }
-                        .disabled(isSaving || isLoading)
                         
                         Button {
                             Task {
@@ -59,7 +74,7 @@ struct SettingsView: View {
                                 Text("Загрузить из облака")
                             }
                         }
-                        .disabled(isSaving || isLoading)
+                        .disabled(isLoading)
                         
                         if let message = saveMessage {
                             Text(message)
@@ -77,45 +92,38 @@ struct SettingsView: View {
                     }
                 }
             }
+            #if os(iOS)
+            .listStyle(.insetGrouped)
+            #elseif os(macOS)
+            .listStyle(.inset)
+            #endif
             .navigationTitle("Настройки")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        #if os(iOS)
+                        Image(systemName: "arrow.left")
+                        #elseif os(macOS)
+                        Text("Закрыть")
+                        #endif
+                    }
+                    #if os(macOS)
+                    .keyboardShortcut(.cancelAction)
+                    #endif
+                }
+            }
             .sheet(isPresented: $showingAuthSheet) {
                 AuthView()
                     .environment(authService)
             }
         }
+        #if os(macOS)
+        .frame(minWidth: 420, minHeight: 380)
+        #endif
     }
     
-    private func saveToCloud() async {
-        print("☁️ Начало сохранения на облако...")
-        isSaving = true
-        saveMessage = nil
-        
-        do {
-            let tunes = viewModel.storage.fetchAllTunes()
-            print("📦 Найдено мелодий для сохранения: \(tunes.count)")
-            
-            for (index, tune) in tunes.enumerated() {
-                print("  \(index + 1). \(tune.title) (ID: \(tune.id))")
-            }
-            
-            let tunesData: [String: [TuneModel]] = ["tunes": tunes]
-            print("💾 Отправка данных в Firestore...")
-            try await authService.saveToCloud(data: tunesData, collection: "userData")
-            
-            print("✅ Мелодии успешно сохранены на облако")
-            await MainActor.run {
-                saveMessage = "Мелодии успешно сохранены на облако"
-                isSaving = false
-            }
-        } catch {
-            print("❌ Ошибка сохранения на облако: \(error)")
-            print("   Детали: \(error.localizedDescription)")
-            await MainActor.run {
-                saveMessage = "Ошибка сохранения: \(error.localizedDescription)"
-                isSaving = false
-            }
-        }
-    }
     
     private func loadFromCloud() async {
         print("☁️ Начало загрузки из облака...")

@@ -1,5 +1,8 @@
 import SwiftUI
 import StoreKit
+#if os(iOS)
+import UIKit
+#endif
 
 struct ContentView: View {
     @Environment(MainContainer.self) private var viewModel
@@ -17,12 +20,14 @@ struct ContentView: View {
                         .onAppear {
                             Task { @MainActor in
                                 mustShowInstruction = false
+                                #if os(iOS)
                                 if shouldShowRateAlert {
                                     if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
                                         AppStore.requestReview(in: scene)
                                         shouldShowRateAlert = false
                                     }
                                 }
+                                #endif
                             }
                         }
                 }

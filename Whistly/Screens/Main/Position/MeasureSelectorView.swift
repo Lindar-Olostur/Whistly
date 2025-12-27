@@ -162,7 +162,9 @@ struct MeasureSelectorView: View {
         }
         .alert("Start Measure", isPresented: $showingStartMeasureAlert) {
             TextField("Measure", text: $startMeasureInput)
+                #if os(iOS)
                 .keyboardType(.numberPad)
+                #endif
             Button("Cancel", role: .cancel) { }
             Button("OK") {
                 if let value = Int(startMeasureInput),
@@ -177,7 +179,9 @@ struct MeasureSelectorView: View {
         }
         .alert("End Measure", isPresented: $showingEndMeasureAlert) {
             TextField("Measure", text: $endMeasureInput)
+                #if os(iOS)
                 .keyboardType(.numberPad)
+                #endif
             Button("Cancel", role: .cancel) { }
             Button("OK") {
                 if let value = Int(endMeasureInput),

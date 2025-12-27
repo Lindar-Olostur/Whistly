@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 struct PurchasesToggle: View {
     @Binding var toggle: Bool
@@ -48,15 +51,30 @@ struct PurchasesToggle: View {
 }
 
 struct ColoredToggleStyle: ToggleStyle {
-    var onColor = Color(UIColor.green)
-    var offColor = Color(UIColor.systemGray5)
+    var onColor: Color
+    var offColor: Color
     var thumbColor = Color.white
+    
+    #if os(iOS)
     let feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
+    #endif
+    
+    init(onColor: Color, offColor: Color) {
+        #if os(iOS)
+        self.onColor = onColor
+        self.offColor = offColor
+        #elseif os(macOS)
+        self.onColor = onColor
+        self.offColor = offColor
+        #endif
+    }
     
     func makeBody(configuration: Self.Configuration) -> some View {
         HStack(spacing: 0) {
             Button(action: {
+                #if os(iOS)
                 feedbackGenerator.impactOccurred()
+                #endif
                 configuration.isOn.toggle()
             } ) {
                 RoundedRectangle(cornerRadius: 16, style: .circular)
@@ -72,9 +90,11 @@ struct ColoredToggleStyle: ToggleStyle {
                     .animation(Animation.easeInOut(duration: 0.1))
             }
         }
+        #if os(iOS)
         .onAppear {
             feedbackGenerator.prepare()
         }
+        #endif
     }
 }
 

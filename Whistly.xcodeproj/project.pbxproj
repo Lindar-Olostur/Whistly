@@ -16,6 +16,7 @@
 		5D25BD0B2EFF0D5D00BDD496 /* ScrollManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D25BD0A2EFF0D5D00BDD496 /* ScrollManager.swift */; };
 		5D3523B12EFACAD00069CD30 /* PositionInfoSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3523B02EFACAD00069CD30 /* PositionInfoSectionView.swift */; };
 		5D3523B42EFACC2A0069CD30 /* TempoSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3523B32EFACC2A0069CD30 /* TempoSectionView.swift */; };
+		5D56ECD12F2DF2DB0034CD20 /* ApphudBase in Frameworks */ = {isa = PBXBuildFile; productRef = 5D56ECD02F2DF2DB0034CD20 /* ApphudBase */; };
 		5D74FB652EF154BA002DD315 /* MainContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D74FB642EF154B9002DD315 /* MainContainer.swift */; };
 		5D74FB672EF15AFD002DD315 /* TuneStoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D74FB662EF15AFD002DD315 /* TuneStoreManager.swift */; };
 		5D74FB692EF16030002DD315 /* testTune.abc in Resources */ = {isa = PBXBuildFile; fileRef = 5D74FB682EF16030002DD315 /* testTune.abc */; };
@@ -45,13 +46,11 @@
 		5D8754832EEED73F00972A1D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5D87547F2EEED73F00972A1D /* Assets.xcassets */; };
 		5D8754852EEEDCBF00972A1D /* NavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754842EEEDCBF00972A1D /* NavigationManager.swift */; };
 		5D8754872EEEDCC900972A1D /* PurchaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754862EEEDCC900972A1D /* PurchaseManager.swift */; };
-		5D87548A2EEEDCFD00972A1D /* ApphudBase in Frameworks */ = {isa = PBXBuildFile; productRef = 5D8754892EEEDCFD00972A1D /* ApphudBase */; };
 		5D87548D2EEEDD0600972A1D /* AudioKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5D87548C2EEEDD0600972A1D /* AudioKit */; };
 		5D8754902EEEDD1000972A1D /* AudioKitEX in Frameworks */ = {isa = PBXBuildFile; productRef = 5D87548F2EEEDD1000972A1D /* AudioKitEX */; };
 		5D8754922EEEDD2700972A1D /* ConfigData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754912EEEDD2700972A1D /* ConfigData.swift */; };
 		5D8754942EEEDD3300972A1D /* ApphudProduct+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754932EEEDD3300972A1D /* ApphudProduct+.swift */; };
 		5D8754962EEEDD3A00972A1D /* Image+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754952EEEDD3A00972A1D /* Image+.swift */; };
-		5D8754982EEEDD3F00972A1D /* UIDevice+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754972EEEDD3F00972A1D /* UIDevice+.swift */; };
 		5D87549A2EEEDD4400972A1D /* View+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754992EEEDD4400972A1D /* View+.swift */; };
 		5D87549E2EEEDD7200972A1D /* CustomToggleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D87549C2EEEDD7200972A1D /* CustomToggleView.swift */; };
 		5D87549F2EEEDD7200972A1D /* BigButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D87549B2EEEDD7200972A1D /* BigButton.swift */; };
@@ -60,11 +59,14 @@
 		5D8754A42EEEDD8700972A1D /* apphud_paywalls_fallback.json in Resources */ = {isa = PBXBuildFile; fileRef = 5D8754A32EEEDD8700972A1D /* apphud_paywalls_fallback.json */; };
 		5D8754A82EEEDD9900972A1D /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754A62EEEDD9900972A1D /* SplashView.swift */; };
 		5D8754AD2EEEE3D400972A1D /* Gradient+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754AC2EEEE3D400972A1D /* Gradient+.swift */; };
-		5D8754AF2EEEE61B00972A1D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 5D8754AE2EEEE61B00972A1D /* LaunchScreen.storyboard */; };
+		5D8754AF2EEEE61B00972A1D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 5D8754AE2EEEE61B00972A1D /* LaunchScreen.storyboard */; platformFilter = ios; };
 		5D8754B32EEEE6F500972A1D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754B12EEEE6F500972A1D /* OnboardingView.swift */; };
 		5D8754B42EEEE6F500972A1D /* OBFooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754B02EEEE6F500972A1D /* OBFooterView.swift */; };
 		5D8754B62EEEE7E500972A1D /* RoundedCorner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754B52EEEE7E500972A1D /* RoundedCorner.swift */; };
 		5D8754B82EEEE85900972A1D /* BackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8754B72EEEE85900972A1D /* BackgroundView.swift */; };
+		5DA087102F2A8C9C0065C73C /* UIDevice+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA0870F2F2A8C9C0065C73C /* UIDevice+.swift */; };
+		5DB8EC6E2F2B69F300B99AA0 /* ApphudBase in Frameworks */ = {isa = PBXBuildFile; productRef = 5DB8EC6D2F2B69F300B99AA0 /* ApphudBase */; };
+		5DB8EC712F2B6BAA00B99AA0 /* ApphudBase in Frameworks */ = {isa = PBXBuildFile; productRef = 5DB8EC702F2B6BAA00B99AA0 /* ApphudBase */; };
 		5DCA56F42EF71175006D306B /* ModelTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCA56F32EF71175006D306B /* ModelTest.swift */; };
 		5DCA56F62EF72939006D306B /* Int+.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCA56F52EF72939006D306B /* Int+.swift */; };
 		5DCA56F82EF7D93B006D306B /* MeasureSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCA56F72EF7D93B006D306B /* MeasureSelectorView.swift */; };
@@ -82,6 +84,7 @@
 		5D01F24F2EF9B522005B0A94 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		5D01F2512EF9B555005B0A94 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
 		5D01F2582EF9BB89005B0A94 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		5D01F2602EF9CC00005B0A94 /* Whistly.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Whistly.entitlements; sourceTree = "<group>"; };
 		5D1FB9FB2EEED5A200E13569 /* Whistly.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Whistly.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D25BD0A2EFF0D5D00BDD496 /* ScrollManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollManager.swift; sourceTree = "<group>"; };
 		5D3523B02EFACAD00069CD30 /* PositionInfoSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionInfoSectionView.swift; sourceTree = "<group>"; };
@@ -118,7 +121,6 @@
 		5D8754912EEEDD2700972A1D /* ConfigData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigData.swift; sourceTree = "<group>"; };
 		5D8754932EEEDD3300972A1D /* ApphudProduct+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ApphudProduct+.swift"; sourceTree = "<group>"; };
 		5D8754952EEEDD3A00972A1D /* Image+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Image+.swift"; sourceTree = "<group>"; };
-		5D8754972EEEDD3F00972A1D /* UIDevice+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIDevice+.swift"; sourceTree = "<group>"; };
 		5D8754992EEEDD4400972A1D /* View+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+.swift"; sourceTree = "<group>"; };
 		5D87549B2EEEDD7200972A1D /* BigButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigButton.swift; sourceTree = "<group>"; };
 		5D87549C2EEEDD7200972A1D /* CustomToggleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomToggleView.swift; sourceTree = "<group>"; };
@@ -132,6 +134,8 @@
 		5D8754B12EEEE6F500972A1D /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		5D8754B52EEEE7E500972A1D /* RoundedCorner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedCorner.swift; sourceTree = "<group>"; };
 		5D8754B72EEEE85900972A1D /* BackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundView.swift; sourceTree = "<group>"; };
+		5D89F8412F2A88E00004A95F /* ApphudBase */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = ApphudBase; sourceTree = "<group>"; };
+		5DA0870F2F2A8C9C0065C73C /* UIDevice+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIDevice+.swift"; sourceTree = "<group>"; };
 		5DCA56F32EF71175006D306B /* ModelTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTest.swift; sourceTree = "<group>"; };
 		5DCA56F52EF72939006D306B /* Int+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Int+.swift"; sourceTree = "<group>"; };
 		5DCA56F72EF7D93B006D306B /* MeasureSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureSelectorView.swift; sourceTree = "<group>"; };
@@ -149,9 +153,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5D56ECD12F2DF2DB0034CD20 /* ApphudBase in Frameworks */,
 				5D8754902EEEDD1000972A1D /* AudioKitEX in Frameworks */,
 				5D87548D2EEEDD0600972A1D /* AudioKit in Frameworks */,
-				5D87548A2EEEDCFD00972A1D /* ApphudBase in Frameworks */,
+				5DB8EC6E2F2B69F300B99AA0 /* ApphudBase in Frameworks */,
+				5DB8EC712F2B6BAA00B99AA0 /* ApphudBase in Frameworks */,
 				5D01F2572EF9B930005B0A94 /* FirebaseFirestore in Frameworks */,
 				5D01F2552EF9B90E005B0A94 /* FirebaseAuth in Frameworks */,
 			);
@@ -163,6 +169,7 @@
 		5D01F2532EF9B90E005B0A94 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				5D89F8412F2A88E00004A95F /* ApphudBase */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -289,8 +296,8 @@
 			children = (
 				5D8754AC2EEEE3D400972A1D /* Gradient+.swift */,
 				5D8754992EEEDD4400972A1D /* View+.swift */,
-				5D8754972EEEDD3F00972A1D /* UIDevice+.swift */,
 				5D8754952EEEDD3A00972A1D /* Image+.swift */,
+				5DA0870F2F2A8C9C0065C73C /* UIDevice+.swift */,
 				5D8754932EEEDD3300972A1D /* ApphudProduct+.swift */,
 				5DCA56F52EF72939006D306B /* Int+.swift */,
 			);
@@ -352,6 +359,7 @@
 				5D87547F2EEED73F00972A1D /* Assets.xcassets */,
 				5D8754802EEED73F00972A1D /* WhistlyApp.swift */,
 				5D01F2582EF9BB89005B0A94 /* GoogleService-Info.plist */,
+				5D01F2602EF9CC00005B0A94 /* Whistly.entitlements */,
 			);
 			path = Whistly;
 			sourceTree = "<group>";
@@ -447,11 +455,13 @@
 			);
 			name = Whistly;
 			packageProductDependencies = (
-				5D8754892EEEDCFD00972A1D /* ApphudBase */,
 				5D87548C2EEEDD0600972A1D /* AudioKit */,
 				5D87548F2EEEDD1000972A1D /* AudioKitEX */,
 				5D01F2542EF9B90E005B0A94 /* FirebaseAuth */,
 				5D01F2562EF9B930005B0A94 /* FirebaseFirestore */,
+				5DB8EC6D2F2B69F300B99AA0 /* ApphudBase */,
+				5DB8EC702F2B6BAA00B99AA0 /* ApphudBase */,
+				5D56ECD02F2DF2DB0034CD20 /* ApphudBase */,
 			);
 			productName = Whistly;
 			productReference = 5D1FB9FB2EEED5A200E13569 /* Whistly.app */;
@@ -482,10 +492,10 @@
 			mainGroup = 5D1FB9F22EEED5A200E13569;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				5D8754882EEEDCFD00972A1D /* XCLocalSwiftPackageReference "ApphudBase" */,
 				5D87548B2EEEDD0600972A1D /* XCRemoteSwiftPackageReference "AudioKit" */,
 				5D87548E2EEEDD1000972A1D /* XCRemoteSwiftPackageReference "AudioKitEX" */,
 				5DDF63E42EF0610500B8AB9C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				5D56ECCF2F2DF2DB0034CD20 /* XCLocalSwiftPackageReference "ApphudBase" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5D1FB9FC2EEED5A200E13569 /* Products */;
@@ -519,6 +529,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5D74FB6B2EF16176002DD315 /* TuneManagerView.swift in Sources */,
+				5DA087102F2A8C9C0065C73C /* UIDevice+.swift in Sources */,
 				5D74FB6E2EF16560002DD315 /* DocumentPicker.swift in Sources */,
 				5D7EC5AC2EF59A6A00226693 /* PianoRollView.swift in Sources */,
 				5D7EC5AD2EF59A6A00226693 /* PianoKeysView.swift in Sources */,
@@ -559,7 +570,6 @@
 				5D8754852EEEDCBF00972A1D /* NavigationManager.swift in Sources */,
 				5DDF63E22EF0430E00B8AB9C /* ContentView.swift in Sources */,
 				5D3523B12EFACAD00069CD30 /* PositionInfoSectionView.swift in Sources */,
-				5D8754982EEEDD3F00972A1D /* UIDevice+.swift in Sources */,
 				5D8754922EEEDD2700972A1D /* ConfigData.swift in Sources */,
 				5DCA56F42EF71175006D306B /* ModelTest.swift in Sources */,
 				5D74FB772EF17556002DD315 /* MIDISequencer.swift in Sources */,
@@ -707,6 +717,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Whistly/Whistly.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 537KS4297U;
@@ -724,15 +736,18 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "LO.Whistly-";
+				PRODUCT_BUNDLE_IDENTIFIER = app.whistly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				REGISTER_APP_GROUPS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -741,6 +756,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Whistly/Whistly.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 537KS4297U;
@@ -758,15 +775,18 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "LO.Whistly-";
+				PRODUCT_BUNDLE_IDENTIFIER = app.whistly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				REGISTER_APP_GROUPS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -794,7 +814,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		5D8754882EEEDCFD00972A1D /* XCLocalSwiftPackageReference "ApphudBase" */ = {
+		5D56ECCF2F2DF2DB0034CD20 /* XCLocalSwiftPackageReference "ApphudBase" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ApphudBase;
 		};
@@ -838,7 +858,7 @@
 			package = 5DDF63E42EF0610500B8AB9C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
 		};
-		5D8754892EEEDCFD00972A1D /* ApphudBase */ = {
+		5D56ECD02F2DF2DB0034CD20 /* ApphudBase */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ApphudBase;
 		};
@@ -851,6 +871,14 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5D87548E2EEEDD1000972A1D /* XCRemoteSwiftPackageReference "AudioKitEX" */;
 			productName = AudioKitEX;
+		};
+		5DB8EC6D2F2B69F300B99AA0 /* ApphudBase */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ApphudBase;
+		};
+		5DB8EC702F2B6BAA00B99AA0 /* ApphudBase */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ApphudBase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

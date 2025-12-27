@@ -34,6 +34,7 @@ struct PaywallListView: View {
         }
         .padding(.horizontal, 16)
         .background(.bgPrimary)
+        #if os(iOS)
         .fullScreenCover(item: $product, onDismiss: {
             if premium.isSubscribed {
                 dismiss()
@@ -41,6 +42,15 @@ struct PaywallListView: View {
         }, content: { product in
             PaywallView(currentProduct: product.getProductType(), isOB: false)
         })
+        #elseif os(macOS)
+        .sheet(item: $product, onDismiss: {
+            if premium.isSubscribed {
+                dismiss()
+            }
+        }, content: { product in
+            PaywallView(currentProduct: product.getProductType(), isOB: false)
+        })
+        #endif
     }
 }
 

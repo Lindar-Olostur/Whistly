@@ -11,6 +11,8 @@ class AuthService {
         currentUser != nil
     }
     
+    private var authStateListener: AuthStateDidChangeListenerHandle?
+    
     private var auth: Auth? {
         guard FirebaseApp.app() != nil else {
             return nil
@@ -26,14 +28,62 @@ class AuthService {
     }
     
     init() {
+        setupAuthListener()
+    }
+    
+    deinit {
+        if let listener = authStateListener, let auth = auth {
+            auth.removeStateDidChangeListener(listener)
+        }
+    }
+    
+    private func setupAuthListener() {
         guard let auth = auth else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.setupAuthListener()
+            }
             return
         }
         
-        auth.addStateDidChangeListener { [weak self] _, user in
-            self?.currentUser = user
+        authStateListener = auth.addStateDidChangeListener { [weak self] _, user in
+            Task { @MainActor in
+                if let previousUser = self?.currentUser, user == nil {
+                    print("⚠️ Пользователь вышел из системы: \(previousUser.uid)")
+                } else if let newUser = user, self?.currentUser == nil {
+                    print("✅ Пользователь вошел в систему: \(newUser.uid)")
+                } else if let newUser = user, let oldUser = self?.currentUser, newUser.uid != oldUser.uid {
+                    print("🔄 Пользователь изменился: \(oldUser.uid) -> \(newUser.uid)")
+                }
+                self?.currentUser = user
+            }
         }
         currentUser = auth.currentUser
+        if let user = currentUser {
+            print("🔐 Текущий пользователь при инициализации: \(user.uid)")
+        } else {
+            print("ℹ️ Пользователь не авторизован при инициализации")
+        }
+    }
+    
+    private func refreshTokenIfNeeded() async throws {
+        guard let user = currentUser else {
+            print("❌ refreshTokenIfNeeded: currentUser == nil")
+            throw AuthError.notAuthenticated
+        }
+        
+        do {
+            let token = try await user.getIDToken(forcingRefresh: false)
+            print("✅ Токен получен (без принудительного обновления)")
+        } catch {
+            print("⚠️ Ошибка получения токена, пытаемся обновить: \(error.localizedDescription)")
+            do {
+                let token = try await user.getIDToken(forcingRefresh: true)
+                print("✅ Токен обновлен принудительно")
+            } catch {
+                print("❌ Не удалось обновить токен: \(error.localizedDescription)")
+                throw error
+            }
+        }
     }
     
     // MARK: - Регистрация
@@ -82,6 +132,8 @@ class AuthService {
             throw AuthError.notAuthenticated
         }
         
+        try await refreshTokenIfNeeded()
+        
         print("🔐 User ID: \(userId)")
         print("📝 Коллекция: \(collection)")
         
@@ -123,6 +175,8 @@ class AuthService {
             print("❌ Пользователь не авторизован")
             throw AuthError.notAuthenticated
         }
+        
+        try await refreshTokenIfNeeded()
         
         print("📥 Загрузка из Firestore...")
         print("   Путь: \(collection)/\(userId)")

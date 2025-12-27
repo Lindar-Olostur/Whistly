@@ -1,6 +1,9 @@
 import StoreKit
 import ApphudSDK
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 struct PaywallView: View {
     @Environment(MainContainer.self) private var viewModel
@@ -10,8 +13,16 @@ struct PaywallView: View {
     @State var currentProduct: ProductType = .weekNonTrial
     let isOB: Bool
     
+    private var screenWidth: CGFloat {
+        #if os(iOS)
+        UIScreen.main.bounds.width
+        #elseif os(macOS)
+        NSScreen.main?.frame.width ?? 1024
+        #endif
+    }
+    
     var body: some View {
-        VStack(alignment: UIDevice.isIPad ? .center : .leading, spacing: 6) {
+        VStack(alignment: Device.isIPad ? .center : .leading, spacing: 6) {
             Spacer()
             VStack(alignment: .center, spacing: 8) {
                 Group {
@@ -23,8 +34,8 @@ struct PaywallView: View {
                         PWFeatureView(text: "Import as many files as you want.")
                         PWFeatureView(text: "Get access to training mode.")
                     }
-                    .padding(.leading, UIScreen.main.bounds.width / 2 * 0.2)
-                    .frame(width: UIScreen.main.bounds.width - 64)
+                    .padding(.leading, screenWidth / 2 * 0.2)
+                    .frame(width: screenWidth - 64)
                     .roundCard(padding: 16, color: .fillQuartenary, radius: 16)
                     VStack(spacing: 2) {
                         Text("Subscribe to unlock all the features\nfor just \(viewModel.premium.product(for: currentProduct)!.fullPrice)")
@@ -63,7 +74,7 @@ struct PaywallView: View {
                     .disabled(isPurchasing)
             }
             .padding(16)
-            .frame(maxWidth: !UIDevice.isIPad ? .infinity : 375)
+            .frame(maxWidth: !Device.isIPad ? .infinity : 375)
             .background(.fillQuartenary)
             .clipShape(RoundedCorner(radius: 26, corners: [.topLeft, .topRight]))
         }

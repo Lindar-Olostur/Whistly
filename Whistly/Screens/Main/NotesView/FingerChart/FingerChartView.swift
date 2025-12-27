@@ -26,7 +26,9 @@ struct FingerChartView: View {
     var isPlaying: Bool {
         viewModel.sequencer.isPlaying
     }
-    var whistleKey: WhistleKey
+    var whistleKey: WhistleKey {
+        viewModel.storage.loadedTune?.whistleKey ?? viewModel.userSettings.defaultWhistleKey
+    }
     
     var mode: ChartScale = .portrait
     private let pianoKeyWidth: CGFloat = 35
@@ -76,7 +78,7 @@ struct FingerChartView: View {
 
 #Preview {
     if let url = Bundle.main.url(forResource: "testTune", withExtension: "abc"), let tune = ABCParser.parseFile(url: url)?.first {
-        FingerChartView(midiInfo: ABCParser.toMIDIFileInfo(tune), whistleKey: .D)
+        FingerChartView(midiInfo: ABCParser.toMIDIFileInfo(tune))
         .environment(MainContainer())
     }
 }
